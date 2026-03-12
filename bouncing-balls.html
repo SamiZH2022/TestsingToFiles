@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<!-- 文档类型声明：告诉浏览器这是 HTML5 文档 -->
+<html lang="zh-CN">
+<!-- 根元素：lang="zh-CN" 表示页面主要语言为简体中文，利于无障碍与 SEO -->
+<head>
+  <!-- 头部：存放元信息、标题、引用的外部资源等，不会直接显示在页面内容区 -->
+  <meta charset="UTF-8">
+  <!-- 字符编码：使用 UTF-8，可正确显示中文及多国语言 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 视口设置：让移动端按设备宽度渲染，初始缩放 1:1，避免页面被缩小成一长条 -->
+  <title>ANIMAGENT — Retro Landing</title>
+  <!-- 页面标题：显示在浏览器标签栏和收藏夹中 -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <!-- 引入 Google 字体：Press Start 2P（像素风）、Orbitron（科技感），用于复古风格排版 -->
+  <style>
+    /* ==================== 全局重置 ==================== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* 通配符：去掉所有元素默认外边距和内边距；box-sizing: border-box 使 width/height 包含 padding 和 border，便于布局计算 */
+
+    /* ==================== 根与 body：禁止滚动，占满一屏 ==================== */
+    html, body {
+      height: 100%;
+      /* 高度设为 100%，与视口同高 */
+      overflow: hidden;
+      /* 隐藏溢出内容，禁止出现滚动条，实现“无滚动”落地页 */
+      min-height: 100vh;
+      /* 最小高度为视口高度，保证小屏也能铺满 */
+      max-height: 100vh;
+      /* 最大高度限制为视口高度，防止 body 被内容撑高 */
+    }
+
+    body {
+      font-family: 'Orbitron', 'Press Start 2P', monospace;
+      /* 字体优先级：Orbitron → Press Start 2P → 系统等宽字体 */
+      background: #0a0a12;
+      /* 深蓝黑背景色，营造复古科技感 */
+      display: flex;
+      /* 使用弹性布局，便于内容居中 */
+      flex-direction: column;
+      /* 主轴为纵向，子元素从上往下排 */
+      justify-content: center;
+      /* 主轴方向（垂直）上内容居中 */
+      align-items: center;
+      /* 交叉轴方向（水平）上内容居中 */
+      position: relative;
+      /* 相对定位，作为内部绝对定位元素的参照 */
+      overflow: hidden;
+      /* 再次确保 body 内溢出不可见、不产生滚动 */
+    }
+
+    /* ==================== 背景网格层（2000 年代科幻网格感） ==================== */
+    .bg-grid {
+      position: fixed;
+      /* 固定定位，相对于视口，滚动时也不动 */
+      inset: 0;
+      /* 等价于 top/right/bottom/left 均为 0，铺满整个视口 */
+      background:
+        linear-gradient(180deg, transparent 0%, rgba(0,255,255,0.03) 50%, transparent 100%),
+        /* 垂直渐变：上下透明，中间一条很淡的青色横带，模拟“扫描线”或光带 */
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,255,0.06) 2px, rgba(0,255,255,0.06) 4px),
+        /* 水平线：每 4px 重复一次，2px 透明、2px 淡青，形成横线网格 */
+        repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,255,255,0.06) 2px, rgba(0,255,255,0.06) 4px);
+      /* 垂直线：同上，形成竖线，与上面叠加成网格 */
+      pointer-events: none;
+      /* 不响应鼠标事件，点击会穿透到下层元素 */
+      z-index: 0;
+      /* 层级为 0，放在最底层作为背景 */
+    }
+
+    /* ==================== 扫描线层（CRT 显示器效果） ==================== */
+    .scanlines {
+      position: fixed;
+      /* 固定铺满视口 */
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.15) 2px,
+        rgba(0,0,0,0.15) 4px
+      );
+      /* 水平方向重复：2px 透明、2px 半透明黑，形成横向扫描线 */
+      pointer-events: none;
+      /* 不阻挡点击 */
+      z-index: 10;
+      /* 放在较上层，覆盖在内容之上 */
+      animation: flicker 4s infinite;
+      /* 绑定 flicker 动画，4 秒一循环，无限播放，模拟 CRT 闪烁 */
+    }
+
+    @keyframes flicker {
+      /* 定义闪烁关键帧 */
+      0%, 100% { opacity: 1; }
+      /* 开始和结束：不透明 */
+      92% { opacity: 1; }
+      93% { opacity: 0.7; }
+      /* 中间短暂变暗 */
+      94% { opacity: 1; }
+      96% { opacity: 0.8; }
+      97% { opacity: 1; }
+      /* 再轻微变暗后恢复，模拟老显示器不稳定感 */
+    }
+
+    /* ==================== 主内容区（标题、副标题、提示、中心动画） ==================== */
+    .hero {
+      position: relative;
+      /* 相对定位，作为内部定位参考，并保证在文档流中参与 flex 居中 */
+      z-index: 2;
+      /* 层级高于背景和装饰，确保文字在最前 */
+      text-align: center;
+      /* 内部文字居中 */
+      padding: 2rem;
+      /* 内边距，避免内容贴边 */
+    }
+
+    /* ==================== 中央复古“代理人”动画块 ==================== */
+    .agent-anim {
+      position: relative;
+      /* 相对定位，内部局部绝对定位用 */
+      width: 160px;
+      height: 160px;
+      /* 固定正方形区域，方便在屏幕中央展示一个“小角色” */
+      margin: 1.5rem auto;
+      /* 上下留白，让它夹在标题和副标题中间；水平居中 */
+      border-radius: 24px;
+      /* 圆角边框，类似老式 UI 面板 */
+      border: 2px solid rgba(0, 255, 255, 0.8);
+      /* 青色描边，呼应整体配色 */
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.18), rgba(0,0,40,0.95));
+      /* 内部从左上角向外暗下去，制造发光面板质感 */
+      box-shadow:
+        0 0 15px rgba(0,255,255,0.6),
+        0 0 40px rgba(0,255,255,0.35);
+      /* 外发光，让小面板更突出 */
+      overflow: hidden;
+      /* 内部多余部分裁剪，方便做扫描线等效果 */
+    }
+
+    .agent-head {
+      position: absolute;
+      inset: 18px 18px 40px 18px;
+      /* 头部留出上下空间，下面预留给“控制台”灯光条 */
+      border-radius: 20px;
+      background: linear-gradient(180deg, #14142b 0%, #050510 100%);
+      /* 深紫到近黑的渐变，形成机器人头壳感 */
+      border: 1px solid rgba(0, 255, 255, 0.35);
+      /* 轻微轮廓线 */
+      box-shadow: inset 0 0 16px rgba(0,0,0,0.9);
+      /* 向内压暗，增加体积感 */
+    }
+
+    .agent-visor {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 34px;
+      height: 46px;
+      /* 眼部护目镜区域 */
+      border-radius: 999px;
+      background: linear-gradient(120deg, #00f6ff 0%, #4b9bff 40%, #001a40 100%);
+      /* 由亮到暗的蓝青渐变，仿玻璃护目镜 */
+      box-shadow:
+        inset 0 0 12px rgba(0,0,0,0.7),
+        0 0 18px rgba(0,246,255,0.7);
+      /* 内暗外亮，带发光边缘 */
+      overflow: hidden;
+      /* 裁掉眼睛和扫描线溢出部分 */
+    }
+
+    .agent-eye {
+      position: absolute;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      margin-top: -9px;
+      /* 通过负 margin 让眼睛纵向居中到护目镜中线 */
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #00ffff 40%, #003344 100%);
+      /* 眼球中心亮、外圈青色、最外略暗，发光电子眼效果 */
+      box-shadow:
+        0 0 8px rgba(255,255,255,0.8),
+        0 0 14px rgba(0,255,255,0.9);
+      /* 眼睛自身强烈发光 */
+      animation: eye-blink 4s infinite;
+      /* 绑定眨眼动画，4 秒循环一次 */
+      transform-origin: center;
+      /* 缩放中心为自身中心点 */
+    }
+
+    .agent-eye.left {
+      left: 38px;
+      /* 左眼靠左 */
+    }
+
+    .agent-eye.right {
+      right: 38px;
+      /* 右眼靠右 */
+    }
+
+    @keyframes eye-blink {
+      /* 大部分时间睁开，少量时间快速“合眼”模拟眨眼 */
+      0%, 8%, 100% { transform: scaleY(1); }
+      9%, 11% { transform: scaleY(0.1); }
+      /* 短暂压扁到很窄的高度，看起来像闭眼 */
+      12%, 14% { transform: scaleY(1); }
+      50%, 54% { transform: scaleY(0.1); }
+      /* 中段再眨一次，避免节奏太规律的机械感 */
+    }
+
+    .agent-scan {
+      position: absolute;
+      left: -20%;
+      right: -20%;
+      top: -40%;
+      height: 40%;
+      /* 半透明扫描条，从上向下滑过护目镜区域 */
+      background: linear-gradient(
+        180deg,
+        rgba(255,255,255,0.18),
+        rgba(255,255,255,0.02)
+      );
+      opacity: 0.0;
+      transform: translateY(0);
+      animation: visor-scan 3.2s ease-in-out infinite;
+      /* 不断上下扫描，模仿 2000 年代网站上的 HUD 扫描效果 */
+    }
+
+    @keyframes visor-scan {
+      0%   { transform: translateY(-120%); opacity: 0; }
+      20%  { transform: translateY(0%); opacity: 0.7; }
+      /* 扫描正好经过眼睛中线时最亮 */
+      40%  { transform: translateY(120%); opacity: 0; }
+      100% { transform: translateY(120%); opacity: 0; }
+      /* 剩余时间保持在下方并隐藏，形成“间歇扫描”感 */
+    }
+
+    .agent-mouth {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      bottom: 26px;
+      height: 12px;
+      /* 嘴巴区域，用一条“均衡器”光条表示说话/能量波动 */
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00ff88, #ffff00, #ff6600);
+      box-shadow: 0 0 12px rgba(0,255,136,0.8);
+      overflow: hidden;
+    }
+
+    .agent-mouth-bar {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(0,0,0,0.1) 0%,
+        rgba(0,0,0,0.8) 15%,
+        rgba(0,0,0,0.1) 30%,
+        rgba(0,0,0,0.8) 45%,
+        rgba(0,0,0,0.1) 60%,
+        rgba(0,0,0,0.8) 75%,
+        rgba(0,0,0,0.1) 90%
+      );
+      /* 几道深色竖条，叠加在彩色光条上面，看起来像均衡器格栅 */
+      mix-blend-mode: multiply;
+      /* 乘法混合，让暗条与底部高亮色自然融合 */
+      animation: mouth-talk 1.3s steps(4, end) infinite;
+      /* 使用 steps 让亮暗状态有“跳格子”的电子感，像在说话或播放音频时的节奏灯 */
+    }
+
+    @keyframes mouth-talk {
+      0%   { transform: translateY(0); }
+      25%  { transform: translateY(-40%); }
+      50%  { transform: translateY(0); }
+      75%  { transform: translateY(-25%); }
+      100% { transform: translateY(0); }
+      /* 通过上下轻微位移，让光条明暗区域变化，模拟动态频谱的错觉 */ 
+    }
+
+    .agent-base {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 14px;
+      height: 18px;
+      /* 底座条，类似老式显示器或机器人底部基座 */ 
+      border-radius: 999px;
+      background: radial-gradient(circle at 50% 0%, rgba(0,255,255,0.7), rgba(0,0,0,1));
+      /* 上方亮、下方暗，好像有灯光从上面照下来 */ 
+      box-shadow:
+        0 0 18px rgba(0,255,255,0.7),
+        0 10px 22px rgba(0,0,0,0.9);
+      /* 向下投影加发光，让角色像是“站”在一个发光底座上 */ 
+    }
+
+    .agent-orbit {
+      position: absolute;
+      inset: 2px;
+      border-radius: 24px;
+      border: 1px dashed rgba(0,255,255,0.35);
+      /* 虚线边框，仿早期网站的“边框动效” */ 
+      animation: orbit-spin 10s linear infinite;
+      /* 缓慢旋转，保证中心动画一直有动感 */ 
+      pointer-events: none;
+    }
+
+    @keyframes orbit-spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* 主标题 ANIMAGENT 样式 */
+    .logo {
+      font-family: 'Press Start 2P', monospace;
+      /* 像素风格字体 */
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      /* 响应式字号：最小 1.5rem，随视口 4vw 变化，最大 2.5rem */
+      color: #00ffff;
+      /* 青色文字 */
+      text-shadow:
+        0 0 10px #00ffff,
+        0 0 20px #00ffff,
+        0 0 40px #00ffff;
+      /* 三层发光阴影，由内到外扩散，形成霓虹灯效果 */
+      letter-spacing: 0.3em;
+      /* 字间距加大，更有标题感 */
+      margin-bottom: 1rem;
+      /* 与下方 tagline 留出间距 */
+      animation: glow-pulse 2s ease-in-out infinite, float 6s ease-in-out infinite;
+      /* 同时运行两个动画：发光脉冲 2 秒循环、上下浮动 6 秒循环 */
+    }
+
+    @keyframes glow-pulse {
+      /* 发光脉冲：阴影强弱和透明度微变 */
+      0%, 100% { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 40px #00ffff; opacity: 1; }
+      50% { text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff, 0 0 60px #00ffff; opacity: 0.95; }
+      /* 中间帧：阴影范围更大、略变淡，形成“呼吸”感 */
+    }
+
+    @keyframes float {
+      /* 上下浮动 */
+      0%, 100% { transform: translateY(0); }
+      /* 起始和结束在原始位置 */
+      50% { transform: translateY(-8px); }
+      /* 中间向上移 8px，形成轻微漂浮感 */
+    }
+
+    /* 副标题 / 标语 */
+    .tagline {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.7rem, 2vw, 1rem);
+      /* 响应式小字号 */
+      color: #ff00ff;
+      /* 品红色 */
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      /* 强制大写显示 */
+      margin-bottom: 2rem;
+      animation: blink-text 1.5s step-end infinite;
+      /* 文字闪烁动画，1.5 秒一周期，step-end 使变化是阶梯式而非渐变 */
+    }
+
+    @keyframes blink-text {
+      /* 闪烁：前半段显示，后半段变淡 */
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0.4; }
+    }
+
+    /* ==================== 底部滚动字幕条（marquee 复古效果） ==================== */
+    .marquee-wrap {
+      position: fixed;
+      /* 固定在视口底部 */
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      /* 固定高度 */
+      background: linear-gradient(90deg, #1a0a2e, #2d1b4e, #1a0a2e);
+      /* 左右深紫、中间稍亮，横向渐变 */
+      border-top: 3px solid #00ffff;
+      /* 顶部青色边框，与主题色一致 */
+      overflow: hidden;
+      /* 超出部分隐藏，只显示一条“窗框”内的滚动文字 */
+      z-index: 3;
+      box-shadow: 0 -0 20px rgba(0,255,255,0.3);
+      /* 顶部方向淡青色发光，增强边框效果 */
+    }
+
+    .marquee {
+      display: flex;
+      /* 弹性布局，便于多个 span 横向排列 */
+      width: max-content;
+      /* 宽度由内容决定，可超出父级，实现无限滚动所需的总宽度 */
+      animation: marquee 15s linear infinite;
+      /* 水平滚动动画，15 秒一轮，匀速、无限循环 */
+      white-space: nowrap;
+      /* 不换行，文字在一行内滚动 */
+    }
+
+    .marquee span {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: #00ff88;
+      /* 青绿色 */
+      padding: 0 3rem;
+      /* 左右留白，让每段文字之间有间隔 */
+      text-shadow: 0 0 8px #00ff88;
+      /* 轻微发光 */
+    }
+
+    @keyframes marquee {
+      /* 从原位平移到自身宽度一半（因内容复制了两份，视觉上无缝循环） */
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ==================== “[ ENTER SITE ]” 与光标 ==================== */
+    .enter-prompt {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.6rem, 1.5vw, 0.85rem);
+      color: #ffff00;
+      /* 黄色 */
+      margin-top: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      /* 内部元素（文字与光标）水平居中并留小间距 */
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      /* 行内块，便于设置宽高 */
+      width: 0.6em;
+      height: 1em;
+      /* 模拟光标高度约一字高 */
+      background: #ffff00;
+      animation: cursor-blink 0.8s step-end infinite;
+      /* 闪烁动画 */
+      vertical-align: middle;
+      /* 与旁边文字垂直居中 */
+    }
+
+    @keyframes cursor-blink {
+      /* 前半周期显示，后半周期隐藏 */
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    /* ==================== 浮动几何图形（Flash 风格装饰） ==================== */
+    .float-shape {
+      position: fixed;
+      /* 相对视口固定，不随内容滚动 */
+      border: 2px solid;
+      /* 边框颜色由各自 class 指定 */
+      pointer-events: none;
+      z-index: 1;
+      /* 在背景之上、主内容之下 */
+      opacity: 0.4;
+      /* 半透明，不抢主视觉 */
+    }
+
+    .float-shape.s1 { width: 60px; height: 60px; border-color: #00ffff; top: 15%; left: 10%; animation: spin 8s linear infinite; }
+    /* 左上：青色方块，8 秒转一圈 */
+    .float-shape.s2 { width: 40px; height: 40px; border-color: #ff00ff; top: 25%; right: 15%; animation: spin 12s linear infinite reverse; }
+    /* 右上：品红小方，12 秒逆时针 */
+    .float-shape.s3 { width: 80px; height: 80px; border-color: #00ff88; bottom: 25%; left: 20%; animation: spin 10s linear infinite; border-radius: 50%; }
+    /* 左下：绿色大圆 */
+    .float-shape.s4 { width: 50px; height: 50px; border-color: #ffff00; bottom: 20%; right: 10%; animation: spin 6s linear infinite reverse; transform: rotate(45deg); }
+    /* 右下：黄色菱形（方框旋转 45°） */
+    .float-shape.s5 { width: 30px; height: 30px; border-color: #ff6600; top: 60%; left: 8%; animation: spin 7s linear infinite; border-radius: 50%; }
+    /* 左侧中：橙色小圆 */
+    .float-shape.s6 { width: 45px; height: 45px; border-color: #00ffff; top: 18%; right: 25%; animation: spin 9s linear infinite reverse; }
+    /* 右中：青色中方 */
+
+    @keyframes spin {
+      /* 绕自身中心旋转 360° */
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .float-shape.s3 { border-radius: 50%; }
+    /* 覆盖：s3 为圆形 */
+    .float-shape.s5 { border-radius: 50%; }
+    /* 覆盖：s5 为圆形 */
+
+    /* ==================== 像素雨容器与单粒样式 ==================== */
+    .pixel-rain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      /* 超出视口的像素点被裁掉，不出现滚动条 */
+    }
+
+    .pixel {
+      /* 每个像素点：由 JS 动态创建并添加此 class */
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: #00ffff;
+      /* 默认青色，实际由 JS 随机覆盖 */
+      border-radius: 1px;
+      /* 小圆点 */
+      animation: fall linear infinite;
+      /* 使用 fall 关键帧做下落动画，匀速、无限 */
+      opacity: 0.8;
+    }
+
+    @keyframes fall {
+      /* 从顶部稍上方落到视口底部并淡出 */
+      from { transform: translateY(-10px); opacity: 0.8; }
+      to { transform: translateY(100vh); opacity: 0; }
+    }
+
+    /* ==================== 矩阵风格代码雨列样式 ==================== */
+    .matrix-column {
+      position: absolute;
+      /* 绝对定位：挂在 pixel-rain 容器内，在屏幕上任意水平位置落下 */
+      top: -100vh;
+      /* 从视口上方一个整屏高度的位置开始下落，先完全在屏幕外，动画中逐渐进入视野 */
+      font-family: 'Press Start 2P', monospace;
+      /* 使用像素/等宽字体，增加“代码感” */
+      font-size: 12px;
+      color: #00ff66;
+      /* 绿色偏荧光，接近《黑客帝国》的代码颜色 */
+      line-height: 1.3;
+      /* 行距略放大，字符之间不至于太挤 */
+      white-space: pre;
+      /* 保留换行和空格，配合 JS 中的 \\n 生成真正的多行竖排效果 */
+      text-shadow:
+        0 0 8px rgba(0,255,102,0.8),
+        0 0 16px rgba(0,255,102,0.6);
+      /* 为字符加上绿色发光阴影，突出“数字雨”效果 */
+      opacity: 0.0;
+      /* 初始透明度为 0，等待动画逐渐显现 */
+      filter: drop-shadow(0 0 4px rgba(0,0,0,0.7));
+      /* 额外加一个黑色投影，让明亮字符在深背景上更清晰 */
+      animation: matrix-fall var(--dur, 7s) linear infinite;
+      /* 绑定 matrix-fall 下落动画，时长由 CSS 变量 --dur 控制，线性匀速无限循环 */
+    }
+
+    @keyframes matrix-fall {
+      /* 代码列从上到下掠过全屏的动画关键帧定义 */
+      0%   { transform: translateY(0); opacity: 0; }
+      /* 刚开始在视口上方，完全不可见 */
+      10%  { opacity: 1; }
+      /* 很快变为完全可见，形成突然“刷”出来的感觉 */
+      100% { transform: translateY(200vh); opacity: 0; }
+      /* 最终位移到屏幕下方两倍视口高度的位置，同时逐渐淡出，避免突兀消失 */
+    }
+
+    /* ==================== 标题背后的光晕 ==================== */
+    .halo {
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      /* 圆形 */
+      background: radial-gradient(circle, rgba(0,255,255,0.15) 0%, transparent 70%);
+      /* 中心淡青、向外透明，形成光晕 */
+      pointer-events: none;
+      z-index: 0;
+      animation: halo-breathe 4s ease-in-out infinite;
+      /* 缩放与透明度变化，模拟“呼吸”光晕 */
+    }
+
+    @keyframes halo-breathe {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.3); opacity: 0.3; }
+      /* 中间放大并变淡 */
+    }
+  </style>
+</head>
+<body>
+  <!-- 背景网格层，仅作视觉背景 -->
+  <div class="bg-grid"></div>
+  <!-- 扫描线层，覆盖在最上营造 CRT 效果 -->
+  <div class="scanlines"></div>
+  <!-- 标题后方圆形光晕 -->
+  <div class="halo"></div>
+
+  <!-- 像素雨容器：JS 会向其中动态插入 .pixel 元素，id 供 getElementById 使用 -->
+  <div class="pixel-rain" id="pixelRain"></div>
+
+  <!-- 六块浮动几何装饰，位置与动画在 CSS 中已按 .s1～.s6 分别设置 -->
+  <div class="float-shape s1"></div>
+  <div class="float-shape s2"></div>
+  <div class="float-shape s3"></div>
+  <div class="float-shape s4"></div>
+  <div class="float-shape s5"></div>
+  <div class="float-shape s6"></div>
+
+  <!-- 主内容块：标题、标语、进入提示 -->
+  <main class="hero">
+    <h1 class="logo">ANIMAGENT</h1>
+    <!-- 主标题，带发光与浮动动画 -->
+    <!-- 中央复古动画代理人：小机器人头+护目镜+底座，持续眨眼与扫描 -->
+    <div class="agent-anim">
+      <div class="agent-head">
+        <div class="agent-visor">
+          <div class="agent-eye left"></div>
+          <div class="agent-eye right"></div>
+          <div class="agent-scan"></div>
+        </div>
+        <div class="agent-mouth">
+          <div class="agent-mouth-bar"></div>
+        </div>
+      </div>
+      <div class="agent-base"></div>
+      <div class="agent-orbit"></div>
+    </div>
+    <p class="tagline">◆ Retro Animation ◆ Est. 2001 ◆</p>
+    <!-- 副标题，带闪烁动画 -->
+    <p class="enter-prompt">[ ENTER SITE ]<span class="cursor-blink"></span></p>
+    <!-- 黄色提示文字与闪烁光标，按 Enter 时由 JS 触发 logo 动画重置 -->
+  </main>
+
+  <!-- 底部滚动字幕外层：限制高度与 overflow，只露出一条带 -->
+  <div class="marquee-wrap">
+    <div class="marquee">
+      <!-- 两段文字各出现两次，总宽度平移 50% 时视觉上无缝循环 -->
+      <span>★ WELCOME TO THE FUTURE OF YESTERDAY ★</span>
+      <span>★ ANIMAGENT — WHERE PIXELS DREAM ★</span>
+      <span>★ WELCOME TO THE FUTURE OF YESTERDAY ★</span>
+      <span>★ ANIMAGENT — WHERE PIXELS DREAM ★</span>
+    </div>
+  </div>
+
+  <!-- 引入外部脚本：像素雨与 Enter 键逻辑在 animagent.js 中 -->
+  <script src="animagent.js"></script>
+</body>
+</html>
